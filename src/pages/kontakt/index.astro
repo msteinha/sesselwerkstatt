@@ -59,8 +59,9 @@ import portrait from '../../assets/site/herbert-steinhauser.jpg';
   const form = document.querySelector<HTMLFormElement>('#formular')!;
   const params = new URLSearchParams(location.search);
 
-  // Zeitstempel für den Spam-Schutz (zu schnelles Absenden = Bot).
-  form.querySelector<HTMLInputElement>('input[name=t]')!.value = String(Date.now());
+  // Ausfülldauer für den Spam-Schutz (zu schnelles Absenden = Bot). Wird im Browser gemessen,
+  // damit eine falsch gehende Uhr beim Besucher keine Rolle spielt.
+  const loadedAt = Date.now();
 
   // Vorbelegung, wenn man von einer Projektseite kommt (?projekt=...).
   const projekt = params.get('projekt');
@@ -82,6 +83,7 @@ import portrait from '../../assets/site/herbert-steinhauser.jpg';
   }
 
   form.addEventListener('submit', () => {
+    form.querySelector<HTMLInputElement>('input[name=t]')!.value = String(Date.now() - loadedAt);
     const button = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
     button.disabled = true;
     button.textContent = 'Wird gesendet …';
