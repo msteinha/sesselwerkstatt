@@ -5,7 +5,7 @@ interface Env {
   SITE: string;
 }
 
-/** Schneller abgeschickt als das gilt als Bot (Formular wird beim Laden mit Zeitstempel versehen). */
+/** Schneller abgeschickt als das gilt als Bot (die Seite misst die Ausfülldauer und schickt sie als Feld `t` mit). */
 const MIN_FILL_MS = 3000;
 const LIMITS = { name: 200, email: 254, message: 5000 };
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -31,9 +31,10 @@ export default {
     }
     const field = (key: string) => String(form.get(key) ?? '').trim();
 
-    // Spam-Schutz: Köderfeld ausgefüllt oder zu schnell abgeschickt → so tun, als hätte es geklappt.
-    const startedAt = Number(field('t'));
-    const tooFast = startedAt > 0 && Date.now() - startedAt < MIN_FILL_MS;
+    // Spam-Schutz: Köderfeld ausgefüllt, Ausfülldauer fehlt (Formular ohne die Seite abgeschickt)
+    // oder zu schnell abgeschickt → so tun, als hätte es geklappt.
+    const fillMs = Number(field('t'));
+    const tooFast = !Number.isFinite(fillMs) || fillMs < MIN_FILL_MS;
     if (field('website') || tooFast) return redirect('/kontakt/danke/');
 
     // Zeilenumbrüche aus Name entfernen, damit keine Mail-Header eingeschleust werden können.
